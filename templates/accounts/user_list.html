@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Users and roles{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Users and roles</h1><p class="sub">Every person signs in with their own account. The role decides what they see.</p></div>
+  <a class="btn primary" href="{% url 'user_create' %}">Add user</a>
+</div>
+<form class="filters card" method="get">
+  <div class="field"><label for="q">Search</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="Name or email"></div>
+  <div class="field"><label for="role">Role</label>
+    <select id="role" name="role"><option value="">All roles</option>{% for value, label in roles %}<option value="{{ value }}" {% if value == role %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  </div>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.get_full_name|default:"—" }}</td><td>{{ u.email }}</td><td>{{ u.phone|default:"—" }}</td>
+        <td><span class="pill blue">{{ u.get_role_display }}</span></td>
+        <td>{% if u.is_active %}<span class="pill green">Active</span>{% else %}<span class="pill">Disabled</span>{% endif %}</td>
+        <td class="num"><a href="{% url 'user_edit' u.pk %}">Edit</a></td>
+      </tr>
+    {% empty %}<tr><td colspan="6" class="muted">No users match.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

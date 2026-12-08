@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<div class="login">
+  <section class="intro">
+    <div class="sidebar" style="background:none;padding:0"><div class="brand" style="padding:0"><span class="logo" aria-hidden="true">{{ SCHOOL_NAME|slice:":1" }}</span>{{ SCHOOL_NAME }}</div></div>
+    <div>
+      <h1>One place for attendance, grades, fees and school news.</h1>
+      <p>For admins, teachers, the bursar, parents and learners. Sign in to see what your role allows.</p>
+    </div>
+    <p class="small" style="margin:0">Need an account? Contact the school office.</p>
+  </section>
+  <main class="panel">
+    <form method="post" class="card stack">
+      {% csrf_token %}
+      <div>
+        <h2 style="font-size:22px">Sign in</h2>
+        <p class="sub">Use the email the school registered for you.</p>
+      </div>
+      {% if form.errors %}<ul class="errorlist"><li>That email and password don't match. Try again.</li></ul>{% endif %}
+      <div class="field"><label for="id_username">Email</label><input type="email" name="username" id="id_username" autocomplete="email" required autofocus value="{{ form.username.value|default:'' }}"></div>
+      <div class="field"><label for="id_password">Password</label><input type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn primary">Sign in</button>
+      <a href="{% url 'password_reset' %}" class="small">Forgot password?</a>
+    </form>
+  </main>
+</div>
+{% endblock %}

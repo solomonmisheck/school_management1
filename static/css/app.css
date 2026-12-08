@@ -1,0 +1,143 @@
+/* School management system: one small stylesheet, no build step. Colours match the approved mockups. */
+:root {
+  --navy: #14213D; --navy-2: #2A3A5E; --blue: #2F6FED; --blue-dark: #1F4FB8; --blue-tint: #E6EEFE;
+  --ink: #14213D; --muted: #4A5672; --line: #E1E6EF; --line-soft: #EEF1F6; --bg: #F4F6FA; --border: #C9D3E6;
+  --green: #17663A; --green-tint: #E3F4EA; --red: #B42318; --red-tint: #FDE8E7; --amber: #8A4B00; --amber-tint: #FFF1DB;
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); font-size: 15px; line-height: 1.45; }
+a { color: var(--blue); }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+h1 { font-family: "Space Grotesk", Inter, sans-serif; font-size: 28px; }
+h2 { font-size: 16px; }
+
+.layout { min-height: 100vh; display: flex; flex-wrap: wrap; }
+.sidebar { flex: 1 1 220px; max-width: 100%; background: var(--navy); color: #fff; padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; }
+.sidebar .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 17px; }
+.sidebar .brand .logo { width: 36px; height: 36px; border-radius: 8px; background: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.sidebar a { color: #C9D3E6; text-decoration: none; padding: 11px 12px; border-radius: 8px; font-size: 14px; }
+.sidebar a:hover { color: #fff; background: var(--navy-2); }
+.sidebar a.active { background: var(--blue); color: #fff; font-weight: 600; }
+.sidebar .spacer { flex: 1; min-height: 16px; }
+.sidebar .who { font-size: 13px; color: #C9D3E6; padding: 8px 12px; border-top: 1px solid var(--navy-2); }
+.sidebar form button { width: 100%; text-align: left; background: none; border: 0; color: #C9D3E6; font: inherit; font-size: 14px; padding: 11px 12px; cursor: pointer; border-radius: 8px; }
+.sidebar form button:hover { color: #fff; background: var(--navy-2); }
+.main { flex: 999 1 560px; min-width: 0; padding: 32px; display: flex; flex-direction: column; gap: 20px; }
+@media (max-width: 700px) { .main { padding: 20px 16px; } .sidebar { padding: 16px; } }
+
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.sub { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+.card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.card > h2 { margin-bottom: 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.stat .label { font-size: 13px; color: var(--muted); }
+.stat .value { font-size: 28px; font-weight: 700; margin-top: 6px; }
+.stat .note { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.row { display: flex; flex-wrap: wrap; gap: 16px; }
+.row > .grow { flex: 2 1 420px; min-width: 0; }
+.row > .side { flex: 1 1 280px; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.bar { height: 8px; background: var(--line); border-radius: 4px; margin-top: 10px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--blue); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 600; padding: 10px 16px; min-height: 44px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--ink); text-decoration: none; cursor: pointer; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn.primary:hover { background: var(--blue-dark); }
+.btn.danger { color: var(--red); border-color: var(--red); }
+.btn.small { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; color: var(--muted); font-size: 13px; font-weight: 500; padding: 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 11px 8px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tfoot td { font-weight: 700; border-top: 1px solid var(--line); }
+
+.pill { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; background: var(--line-soft); color: var(--muted); white-space: nowrap; }
+.pill.green { background: var(--green-tint); color: var(--green); }
+.pill.red { background: var(--red-tint); color: var(--red); }
+.pill.amber { background: var(--amber-tint); color: var(--amber); }
+.pill.blue { background: var(--blue-tint); color: var(--blue-dark); }
+
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--blue-tint); color: var(--blue-dark); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.person { display: flex; align-items: center; gap: 12px; }
+
+form.stacked { display: flex; flex-direction: column; gap: 16px; max-width: 640px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 14px; font-weight: 500; }
+.field .help { font-size: 12px; color: var(--muted); }
+.field .error, .errorlist { color: var(--red); font-size: 13px; margin: 0; padding: 0; list-style: none; }
+input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], input[type=search], select, textarea {
+  font: inherit; font-size: 15px; color: var(--ink); padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; min-height: 44px; width: 100%;
+}
+textarea { min-height: 88px; }
+select[multiple] { min-height: 140px; }
+input:focus, select:focus, textarea:focus, .btn:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.filters .field { min-width: 160px; }
+.filters input[type=search] { min-width: 220px; }
+
+.messages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.messages li { padding: 12px 16px; border-radius: 8px; font-size: 14px; background: var(--blue-tint); color: var(--blue-dark); }
+.messages li.success { background: var(--green-tint); color: var(--green); }
+.messages li.error { background: var(--red-tint); color: var(--red); }
+.messages li.warning { background: var(--amber-tint); color: var(--amber); }
+
+/* Attendance: one radio group per student, styled as buttons */
+.status-group { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; margin: 0; }
+.status-group input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.status-group label { min-width: 76px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; padding: 0 10px; }
+.status-group input:focus-visible + label { outline: 2px solid var(--blue); }
+.status-group input[value=P]:checked + label { background: var(--green-tint); color: var(--green); border-color: var(--green); }
+.status-group input[value=A]:checked + label { background: var(--red-tint); color: var(--red); border-color: var(--red); }
+.status-group input[value=L]:checked + label { background: var(--amber-tint); color: var(--amber); border-color: var(--amber); }
+.status-group input[value=E]:checked + label { background: var(--blue-tint); color: var(--blue-dark); border-color: var(--blue-dark); }
+.roster-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+
+/* Gradebook */
+.gradebook input[type=number] { width: 80px; min-height: 38px; padding: 6px 8px; text-align: right; }
+.gradebook th.assess { text-align: right; white-space: normal; min-width: 96px; }
+
+/* Grade bars on the admin dashboard */
+.grade-bars { display: flex; align-items: flex-end; gap: 8px; height: 170px; border-bottom: 1px solid var(--border); }
+.grade-bars .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; font-size: 11px; color: var(--muted); }
+.grade-bars .col span.b { width: 100%; max-width: 28px; background: var(--blue); border-radius: 4px 4px 0 0; }
+.grade-bars .col span.b.low { background: #E8890C; }
+.grade-labels { display: flex; gap: 8px; margin-top: 6px; }
+.grade-labels div { flex: 1; text-align: center; font-size: 12px; color: var(--muted); }
+
+/* Timetable */
+.tt td, .tt th { text-align: center; }
+.tt td.break { background: var(--line-soft); color: var(--muted); font-size: 12px; }
+.tt .slot { font-weight: 600; font-size: 13px; }
+.tt .slot small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.tt a.slot-link { display: block; text-decoration: none; color: inherit; border-radius: 6px; padding: 4px; }
+.tt a.slot-link:hover { background: var(--blue-tint); }
+
+/* Login */
+.login { min-height: 100vh; display: flex; flex-wrap: wrap; }
+.login .intro { flex: 1 1 420px; background: var(--navy); color: #fff; padding: 56px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+.login .intro h1 { font-size: 40px; max-width: 460px; }
+.login .intro p { color: #C9D3E6; max-width: 420px; }
+.login .panel { flex: 1 1 420px; display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+.login form { width: 100%; max-width: 380px; }
+
+/* Report card and receipt printouts */
+.doc { max-width: 820px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 32px; }
+.doc-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid var(--navy); padding-bottom: 12px; margin-bottom: 16px; }
+.doc-head h1 { font-size: 22px; }
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 16px; font-size: 14px; margin-bottom: 16px; }
+.kv div span { display: block; font-size: 12px; color: var(--muted); }
+@media print {
+  .sidebar, .no-print, .messages { display: none !important; }
+  .main { padding: 0; }
+  body { background: #fff; }
+  .doc { border: 0; padding: 0; max-width: none; }
+}

@@ -1,0 +1,56 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ SCHOOL_NAME }}{% endblock %} · {{ SCHOOL_NAME }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% block body %}
+<div class="layout">
+  <nav class="sidebar" aria-label="Main menu">
+    <div class="brand"><span class="logo" aria-hidden="true">{{ SCHOOL_NAME|slice:":1" }}</span>{{ SCHOOL_NAME }}</div>
+    {% with role=user.role path=request.path %}
+    <a href="{% url 'dashboard' %}" class="{% if path == '/dashboard/' %}active{% endif %}">Dashboard</a>
+    {% if role == 'admin' or role == 'deputy' or role == 'teacher' %}
+      <a href="{% url 'student_list' %}" class="{% if path == '/students/' or '/students/new' in path %}active{% endif %}">Students</a>
+      <a href="{% url 'section_list' %}" class="{% if '/students/classes' in path %}active{% endif %}">{% if role == 'teacher' %}My classes{% else %}Classes{% endif %}</a>
+      <a href="{% url 'attendance_home' %}" class="{% if path|slice:':12' == '/attendance/' %}active{% endif %}">Attendance</a>
+      <a href="{% url 'gradebook_home' %}" class="{% if path|slice:':8' == '/grades/' %}active{% endif %}">Grades and report cards</a>
+    {% endif %}
+    {% if user.can_view_fees %}
+      <a href="{% url 'fees_home' %}" class="{% if path == '/fees/' %}active{% endif %}">{% if role == 'bursar' %}Fees overview{% else %}Fees{% endif %}</a>
+      {% if role == 'bursar' %}
+      {% if user.can_edit_fees %}<a href="{% url 'payment_create' %}" class="{% if '/fees/payments/new' in path %}active{% endif %}">Record payment</a>{% endif %}
+      <a href="{% url 'payment_list' %}" class="{% if path == '/fees/payments/' %}active{% endif %}">Payments</a>
+      <a href="{% url 'invoice_list' %}" class="{% if '/fees/invoices' in path %}active{% endif %}">Invoices</a>
+      <a href="{% url 'fee_structure' %}" class="{% if '/fees/structure' in path %}active{% endif %}">Fee structure</a>
+      <a href="{% url 'balance_list' %}" class="{% if '/fees/balances' in path %}active{% endif %}">Balances</a>
+      {% endif %}
+    {% endif %}
+    {% if role != 'bursar' %}
+      <a href="{% url 'timetable' %}" class="{% if path|slice:':11' == '/timetable/' %}active{% endif %}">Timetable</a>
+    {% endif %}
+    <a href="{% url 'announcement_list' %}" class="{% if path|slice:':15' == '/announcements/' %}active{% endif %}">Announcements</a>
+    {% if role == 'admin' %}
+      <a href="{% url 'user_list' %}" class="{% if path|slice:':7' == '/users/' %}active{% endif %}">Users and roles</a>
+      <a href="{% url 'admin:index' %}">School setup</a>
+    {% endif %}
+    {% endwith %}
+    <div class="spacer"></div>
+    <div class="who">{{ user.get_full_name|default:user.email }}<br>{{ user.get_role_display }}</div>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+  </nav>
+  <main class="main">
+    {% if messages %}
+      <ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+</body>
+</html>
