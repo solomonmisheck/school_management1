@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Welcome, {{ user.first_name|default:"Admin" }}</h1>
+    <p class="sub">{% if term %}{{ term }} · {% endif %}{{ today|date:"l, j F Y" }}</p>
+  </div>
+  <div class="actions">
+    {% if user.role == 'admin' %}<a class="btn" href="{% url 'student_create' %}">Add student</a>{% endif %}
+    {% if homeroom %}<a class="btn" href="{% url 'attendance_home' %}">Take attendance</a>{% endif %}
+    <a class="btn primary" href="{% url 'announcement_create' %}">Post announcement</a>
+  </div>
+</div>
+
+<section class="stats" aria-label="Key numbers">
+  <div class="card stat"><div class="label">Learners enrolled</div><div class="value">{{ students|intcomma }}</div><div class="note">{{ section_count }} classes this year</div></div>
+  <div class="card stat"><div class="label">Attendance today</div>
+    {% if attendance is None %}<div class="value">—</div><div class="note">No school today</div>
+    {% else %}<div class="value">{% if attendance.rate is not None %}{{ attendance.rate }}%{% else %}—{% endif %}</div>
+      <div class="note" {% if attendance.unmarked %}style="color:var(--amber)"{% endif %}>{% if attendance.unmarked %}{{ attendance.unmarked|length }} class{{ attendance.unmarked|length|pluralize:"es" }} not yet marked{% else %}All classes marked{% endif %}</div>{% endif %}
+  </div>
+  <div class="card stat"><div class="label">Fees collected this term</div>
+    {% if fees and fees.rate is not None %}<div class="value">{{ fees.rate }}%</div><div class="bar"><span style="width: {{ fees.rate }}%"></span></div>
+    {% else %}<div class="value">—</div><div class="note">No invoices yet</div>{% endif %}
+    <div class="note"><a href="{% url 'fees_home' %}">Fees overview</a></div>
+  </div>
+  <div class="card stat"><div class="label">Teaching staff</div><div class="value">{{ teachers }}</div><div class="note">Active teacher accounts</div></div>
+</section>
+
+<div class="row">
+  <section class="card grow">
+    <h2>Attendance today by grade</h2>
+    {% if grade_rates %}
+      <div class="grade-bars">
+        {% for g in grade_rates %}<div class="col">{{ g.rate }}%<span class="b{% if g.rate < 90 %} low{% endif %}" style="height: {{ g.rate }}%"></span></div>{% endfor %}
+      </div>
+      <div class="grade-labels">{% for g in grade_rates %}<div>{{ g.grade.name|cut:"Grade " }}</div>{% endfor %}</div>
+      <p class="small muted">Orange bars are below the 90% target.</p>
+    {% else %}<p class="muted small">No attendance taken today yet.</p>{% endif %}
+  </section>
+  <div class="side">{% include "dashboard/_announcements.html" %}</div>
+</div>
+
+{% if lessons %}
+<section class="card">
+  <h2>My lessons today</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Time</th><th>Class</th><th>Subject</th><th>Room</th></tr></thead>
+    <tbody>{% for l in lessons %}<tr><td>{{ l.period.start_time|time:"H:i" }}</td><td>{{ l.section }}</td><td>{{ l.subject }}</td><td>{{ l.room|default:"—" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+
+{% if attendance.unmarked %}
+<section class="card">
+  <h2>Needs attention</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Item</th><th>Class</th><th>Class teacher</th><th>Status</th></tr></thead>
+    <tbody>{% for s in attendance.unmarked %}<tr><td>Attendance not marked</td><td>{{ s }}</td><td>{{ s.class_teacher|default:"—" }}</td><td><span class="pill amber">Overdue</span></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}

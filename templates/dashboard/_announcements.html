@@ -1,0 +1,7 @@
+<section class="card stack">
+  <h2>Announcements</h2>
+  {% for a in announcements %}
+    <div><div style="font-weight:600">{{ a.title }}</div><div class="small muted">{{ a.audience_label }} · {{ a.created_at|date:"j M" }}{% if a.author %} · {{ a.author }}{% endif %}</div></div>
+  {% empty %}<p class="muted small" style="margin:0">No announcements yet.</p>{% endfor %}
+  <a class="small" href="{% url 'announcement_list' %}">All announcements</a>
+</section>

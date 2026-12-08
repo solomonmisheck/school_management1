@@ -1,0 +1,33 @@
+{% load humanize %}
+<section class="stats" aria-label="Key numbers">
+  <div class="card stat"><div class="label">Attendance this term</div>
+    <div class="value">{% if summary.attendance.rate is not None %}{{ summary.attendance.rate }}%{% else %}—{% endif %}</div>
+    <div class="note">{{ summary.attendance.absent }} day{{ summary.attendance.absent|pluralize }} absent, {{ summary.attendance.late }} late</div></div>
+  <div class="card stat"><div class="label">Term average</div>
+    {% if summary.card %}<div class="value">{{ summary.overall|default:"—" }}{% if summary.overall %}%{% endif %}</div><div class="note"><a href="{% url 'report_card' summary.student.id term.id %}">View report card</a></div>
+    {% else %}<div class="value">—</div><div class="note">Shown when the report card is published</div>{% endif %}</div>
+  {% if show_fees %}
+  <div class="card stat"><div class="label">Fee balance</div>
+    <div class="value">{{ CURRENCY }} {{ summary.balance|floatformat:0|intcomma }}</div>
+    <div class="note"><a href="{% url 'statement' summary.student.id %}">Statement and receipts</a></div></div>
+  {% endif %}
+</section>
+<div class="row">
+  <section class="card grow">
+    <h2>Results this term</h2>
+    {% if summary.results %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Learning area</th><th class="num">Average</th><th>Level</th></tr></thead>
+      <tbody>{% for r in summary.results %}<tr><td>{{ r.subject }}</td><td class="num">{% if r.average is not None %}{{ r.average }}%{% else %}—{% endif %}</td><td>{% if r.band %}<span class="pill blue" title="{{ r.band.label }}">{{ r.band.code }}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="muted small">Results appear here once the school publishes this term's report card.</p>{% endif %}
+  </section>
+  <div class="side stack">
+    <section class="card">
+      <h2>Today's timetable</h2>
+      {% for l in summary.lessons %}<div class="small" style="display:flex;gap:12px;padding:4px 0"><span class="muted" style="width:48px">{{ l.period.start_time|time:"H:i" }}</span><span>{{ l.subject }}</span></div>
+      {% empty %}<p class="muted small" style="margin:0">No lessons today.</p>{% endfor %}
+    </section>
+    {% include "dashboard/_announcements.html" %}
+  </div>
+</div>

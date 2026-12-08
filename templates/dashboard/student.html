@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Hello, {{ user.first_name }}</h1><p class="sub">{% if summary.section %}{{ summary.section }} · {% endif %}{% if term %}{{ term }}{% endif %}</p></div></div>
+{% if summary %}
+  {% with show_fees=False %}{% include "dashboard/_child.html" %}{% endwith %}
+{% else %}
+  <div class="card"><p class="muted" style="margin:0">Your account isn't linked to a learner record yet. Please tell your class teacher.</p></div>
+{% endif %}
+{% endblock %}

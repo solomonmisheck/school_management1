@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Welcome, {{ user.get_full_name|default:user.email }}</h1><p class="sub">{% if term %}{{ term }}{% endif %}</p></div>
+  {% if children|length > 1 %}
+  <nav class="actions" aria-label="Choose child">
+    {% for c in children %}<a class="btn{% if c == child %} primary{% endif %}" href="?child={{ c.id }}" {% if c == child %}aria-current="page"{% endif %}>{{ c.first_name }}{% with s=c.current_section %}{% if s %} · {{ s }}{% endif %}{% endwith %}</a>{% endfor %}
+  </nav>
+  {% endif %}
+</div>
+{% if child %}
+  <h2 style="font-size:20px">{{ child.full_name }}{% if summary.section %} <span class="muted" style="font-weight:400">· {{ summary.section }}</span>{% endif %}</h2>
+  {% with show_fees=True %}{% include "dashboard/_child.html" %}{% endwith %}
+{% else %}
+  <div class="card"><p class="muted" style="margin:0">No learners are linked to your account yet. Please contact the school office.</p></div>
+{% endif %}
+{% endblock %}

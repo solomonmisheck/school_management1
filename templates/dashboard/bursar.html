@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Hello, {{ user.first_name|default:"Bursar" }}</h1><p class="sub">{% if term %}{{ term }} · {% endif %}{{ today|date:"l, j F Y" }}</p></div>
+  <div class="actions"><a class="btn primary" href="{% url 'payment_create' %}">Record payment</a><a class="btn" href="{% url 'balance_list' %}">Balances</a></div>
+</div>
+<section class="stats">
+  <div class="card stat"><div class="label">Invoiced this term</div><div class="value">{{ CURRENCY }} {{ fees.invoiced|floatformat:0|intcomma }}</div></div>
+  <div class="card stat"><div class="label">Collected this term</div><div class="value">{{ CURRENCY }} {{ fees.collected|floatformat:0|intcomma }}</div>
+    {% if fees.rate is not None %}<div class="bar"><span style="width: {{ fees.rate }}%"></span></div><div class="note">{{ fees.rate }}% of invoiced</div>{% endif %}</div>
+  <div class="card stat"><div class="label">Outstanding balances</div><div class="value">{{ CURRENCY }} {{ owing_total|floatformat:0|intcomma }}</div><div class="note">{{ owing_count }} learner{{ owing_count|pluralize }} owing</div></div>
+</section>
+<div class="row">
+  <section class="card grow">
+    <h2>Payments recorded today</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Receipt</th><th>Learner</th><th>Method</th><th>Reference</th><th class="num">Amount ({{ CURRENCY }})</th></tr></thead>
+      <tbody>{% for p in today_payments %}<tr><td><a href="{% url 'receipt' p.pk %}">{{ p.receipt_no }}</a></td><td>{{ p.student }}</td><td>{{ p.get_method_display }}</td><td>{{ p.reference|default:"—" }}</td><td class="num">{{ p.amount|floatformat:2|intcomma }}</td></tr>
+      {% empty %}<tr><td colspan="5" class="muted">No payments recorded today.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <div class="side">{% include "dashboard/_announcements.html" %}</div>
+</div>
+{% endblock %}
