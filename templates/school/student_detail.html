@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="person"><span class="avatar" style="width:52px;height:52px;font-size:16px">{{ student.initials }}</span>
+    <div><h1>{{ student.full_name }}</h1><p class="sub">Adm. no. {{ student.admission_no }}{% if enrollment %} · {{ enrollment.section }}{% endif %} · {{ student.get_status_display }}</p></div></div>
+  <div class="actions">
+    {% if user.role == 'admin' %}<a class="btn" href="{% url 'student_edit' student.pk %}">Edit</a>{% endif %}
+    {% if term %}<a class="btn" href="{% url 'report_card' student.pk term.pk %}">Report card</a>{% endif %}
+    {% if user.can_view_fees %}<a class="btn" href="{% url 'statement' student.pk %}">Fee statement</a>{% endif %}{% if user.can_edit_fees %}<a class="btn primary" href="{% url 'payment_create' %}?student={{ student.pk }}">Record payment</a>{% endif %}
+  </div>
+</div>
+
+<section class="card">
+  <h2>Details</h2>
+  <div class="kv">
+    <div><span>Gender</span>{{ student.get_gender_display }}</div>
+    <div><span>Date of birth</span>{{ student.date_of_birth|date:"j M Y"|default:"—" }}</div>
+    <div><span>UPI / Assessment no.</span>{{ student.upi|default:"—" }}</div>
+    <div><span>Admitted</span>{{ student.admission_date|date:"j M Y" }}</div>
+    <div><span>Parents / guardians</span>{% for g in student.guardians.all %}{{ g }}{% if g.phone %} ({{ g.phone }}){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</div>
+  </div>
+  {% if student.medical_notes and user.role != 'bursar' %}<p class="small"><strong>Medical notes:</strong> {{ student.medical_notes }}</p>{% endif %}
+</section>
+
+<div class="row">
+  {% if attendance %}
+  <section class="card side">
+    <h2>Attendance · {{ term }}</h2>
+    <div class="kv">
+      <div><span>Rate</span>{% if attendance.rate is not None %}{{ attendance.rate }}%{% else %}—{% endif %}</div>
+      <div><span>Present</span>{{ attendance.present }}</div><div><span>Absent</span>{{ attendance.absent }}</div>
+      <div><span>Late</span>{{ attendance.late }}</div><div><span>Excused</span>{{ attendance.excused }}</div>
+    </div>
+  </section>
+  {% endif %}
+  <section class="card grow">
+    <h2>Results · {{ term }}</h2>
+    {% if results %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Learning area</th><th class="num">Assessments</th><th class="num">Average</th><th>Level</th></tr></thead>
+      <tbody>{% for r in results %}<tr><td>{{ r.subject }}</td><td class="num">{{ r.scores|length }}</td><td class="num">{% if r.average is not None %}{{ r.average }}%{% else %}—{% endif %}</td><td>{% if r.band %}<span class="pill blue" title="{{ r.band.label }}">{{ r.band.code }}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="muted small">No results to show yet.</p>{% endif %}
+  </section>
+</div>
+
+{% if balance is not None %}
+<section class="card"><h2>Fees</h2><p style="margin:0">Balance: <strong>{{ CURRENCY }} {{ balance|floatformat:2|intcomma }}</strong> · <a href="{% url 'statement' student.pk %}">Full statement</a></p></section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Classes{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if user.role == 'teacher' %}My classes{% else %}Classes{% endif %}</h1><p class="sub">Academic year {{ year }}</p></div>
+{% if user.role == 'admin' %}<a class="btn" href="{% url 'admin:school_classsection_add' %}">Add class</a>{% endif %}</div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Class</th><th>Class teacher</th><th>Room</th><th class="num">Learners</th><th></th></tr></thead>
+    <tbody>{% for s in sections %}
+      <tr><td><a href="{% url 'section_detail' s.pk %}">{{ s }}</a></td><td>{{ s.class_teacher|default:"—" }}</td><td>{{ s.room|default:"—" }}</td>
+        <td class="num">{{ s.active_students.count }}</td>
+        <td class="num"><a href="{% url 'attendance_report' s.pk %}">Attendance register</a></td></tr>
+    {% empty %}<tr><td colspan="5" class="muted">No classes yet.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

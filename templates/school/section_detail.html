@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ section }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ section }}</h1><p class="sub">{{ section.academic_year }} · Class teacher: {{ section.class_teacher|default:"not set" }}{% if section.room %} · {{ section.room }}{% endif %}</p></div>
+  <div class="actions">
+    <a class="btn" href="{% url 'timetable' %}?section={{ section.pk }}">Timetable</a>
+    <a class="btn" href="{% url 'section_reports' section.pk %}">Report cards</a>
+    <a class="btn primary" href="{% url 'take_attendance' section.pk %}">Take attendance</a>
+  </div>
+</div>
+<div class="row">
+  <section class="card grow">
+    <h2>Learners · {{ students|length }}</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Learner</th><th>Adm. no.</th><th>Gender</th></tr></thead>
+      <tbody>{% for s in students %}<tr><td><div class="person"><span class="avatar">{{ s.initials }}</span><a href="{% url 'student_detail' s.pk %}">{{ s.full_name }}</a></div></td><td>{{ s.admission_no }}</td><td>{{ s.get_gender_display }}</td></tr>
+      {% empty %}<tr><td colspan="3" class="muted">No learners enrolled.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="card side">
+    <h2>Learning areas</h2>
+    <div class="table-wrap"><table>
+      <tbody>{% for a in assignments %}<tr><td>{{ a.subject }}<div class="small muted">{{ a.teacher }}</div></td><td class="num">{% if user.role == 'admin' or a.teacher_id == user.id %}<a href="{% url 'gradebook' section.pk a.subject_id %}">Gradebook</a>{% endif %}</td></tr>
+      {% empty %}<tr><td class="muted">No subjects assigned.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+</div>
+{% endblock %}
