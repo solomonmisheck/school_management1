@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Register · {{ section }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Attendance register</h1><p class="sub">{{ section }} · {{ month|date:"F Y" }}</p></div>
+  <div class="actions"><a class="btn" href="?month={{ prev }}">Previous month</a><a class="btn" href="?month={{ next }}">Next month</a><button class="btn no-print" onclick="window.print()">Print</button></div>
+</div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Learner</th>{% for d in days %}<th class="num">{{ d|date:"j" }}</th>{% endfor %}<th class="num">Rate</th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr><td>{{ r.student.full_name }}</td>
+        {% for m in r.marks %}<td class="num">{% if m == 'A' %}<span class="pill red">A</span>{% elif m == 'L' %}<span class="pill amber">L</span>{% elif m == 'E' %}<span class="pill blue">E</span>{% elif m == 'P' %}<span class="muted">✓</span>{% endif %}</td>{% endfor %}
+        <td class="num">{% if r.rate is not None %}{{ r.rate }}%{% else %}—{% endif %}</td></tr>
+    {% empty %}<tr><td class="muted">No learners.</td></tr>{% endfor %}</tbody>
+  </table>
+  {% if not days %}<p class="muted small">No attendance recorded this month.</p>{% endif %}
+  <p class="small muted">✓ present · A absent · L late · E excused. Rate counts present and late.</p>
+</div>
+{% endblock %}

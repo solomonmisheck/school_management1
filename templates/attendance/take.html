@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Attendance · {{ section }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><p class="sub" style="margin:0">Attendance · {{ day|date:"l, j F Y" }}</p><h1>{{ section }}</h1></div>
+  <form method="get" class="filters">
+    <div class="field"><label for="date">Date</label><input type="date" id="date" name="date" value="{{ day|date:'Y-m-d' }}"></div>
+    <button class="btn" type="submit">Change date</button>
+  </form>
+</div>
+{% if already_marked %}<ul class="messages"><li>Attendance for this day was already taken. Changes you save will update it.</li></ul>{% endif %}
+<form method="post" class="card">
+  {% csrf_token %}
+  <input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+  <div class="actions" style="justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--line)">
+    <h2>Class roster · {{ rows|length }} learners</h2>
+    <p class="small muted" style="margin:0">Everyone starts as Present. Tap to change.</p>
+  </div>
+  {% for r in rows %}
+  <div class="roster-row">
+    <div class="person" style="min-width:220px"><span class="avatar">{{ r.student.initials }}</span>
+      <div><div style="font-weight:600">{{ r.student.full_name }}</div><div class="small muted">Adm. no. {{ r.student.admission_no }}</div></div></div>
+    <fieldset class="status-group">
+      <legend class="small muted" style="position:absolute;left:-9999px">Status for {{ r.student.full_name }}</legend>
+      {% for value, label in statuses %}
+        <input type="radio" id="s{{ r.student.id }}{{ value }}" name="status_{{ r.student.id }}" value="{{ value }}" {% if r.status == value %}checked{% endif %}>
+        <label for="s{{ r.student.id }}{{ value }}">{{ label }}</label>
+      {% endfor %}
+    </fieldset>
+    <input type="text" name="note_{{ r.student.id }}" value="{{ r.note }}" placeholder="Note (optional)" aria-label="Note for {{ r.student.full_name }}" style="max-width:220px">
+  </div>
+  {% empty %}<p class="muted">No learners enrolled in this class.</p>{% endfor %}
+  <div class="actions" style="justify-content:flex-end;padding-top:16px">
+    <a class="btn" href="{% url 'attendance_home' %}">Cancel</a>
+    <button class="btn primary" type="submit">Submit attendance</button>
+  </div>
+  <p class="small muted" style="text-align:right">Parents of learners newly marked absent get an email.</p>
+</form>
+{% endblock %}
