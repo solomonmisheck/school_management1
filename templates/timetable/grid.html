@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Timetable{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ title }}</h1>{% if can_edit %}<p class="sub">Click a cell to add or change a lesson. Teacher and room clashes are blocked.</p>{% endif %}</div>
+  <div class="actions">
+    {% if sections and sections|length > 1 %}
+    <form method="get" class="filters"><div class="field"><label for="section">Class</label><select id="section" name="section">{% for s in sections %}<option value="{{ s.id }}" {% if s == section %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div><button class="btn" type="submit">Show</button></form>
+    {% endif %}
+    {% if user.role == 'teacher' and not teacher_view %}<a class="btn" href="{% url 'timetable' %}">My teaching timetable</a>{% endif %}
+    <button class="btn no-print" onclick="window.print()">Print</button>
+  </div>
+</div>
+<div class="card table-wrap">
+  <table class="tt">
+    <thead><tr><th>Time</th>{% for d, label in days %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in grid %}
+      <tr><th>{{ row.period.start_time|time:"H:i" }}–{{ row.period.end_time|time:"H:i" }}<div class="small muted">{{ row.period }}</div></th>
+      {% if row.period.is_break %}<td class="break" colspan="{{ days|length }}">{{ row.period.label }}</td>
+      {% else %}{% for c in row.cells %}<td>
+        {% if can_edit and section %}<a class="slot-link" href="{% url 'slot_edit' section.id c.day row.period.id %}">{% endif %}
+        {% if c.slot %}<div class="slot">{{ c.slot.subject }}<small>{% if teacher_view %}{{ c.slot.section }}{% else %}{{ c.slot.teacher }}{% endif %}{% if c.slot.room %} · {{ c.slot.room }}{% endif %}</small></div>{% elif can_edit %}<span class="muted small">+ Add</span>{% endif %}
+        {% if can_edit and section %}</a>{% endif %}
+      </td>{% endfor %}{% endif %}</tr>
+    {% empty %}<tr><td colspan="6" class="muted">No periods set up. Add the bell schedule under School setup → Periods.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

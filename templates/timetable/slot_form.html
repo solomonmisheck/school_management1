@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Lesson{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ section }} · {{ day }}</h1><p class="sub">{{ period }}, {{ period.start_time|time:"H:i" }}–{{ period.end_time|time:"H:i" }}</p></div></div>
+<div class="card">
+  <form method="post" class="stacked">{% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <div class="actions"><button class="btn primary" type="submit">Save lesson</button><a class="btn" href="{% url 'timetable' %}?section={{ section.id }}">Cancel</a>
+      {% if instance %}<button class="btn danger" type="submit" name="delete" value="1">Remove lesson</button>{% endif %}</div>
+  </form>
+</div>
+{% endblock %}
