@@ -1,0 +1,23 @@
+<div class="doc-head">
+  <div><h1>{{ SCHOOL_NAME }}</h1><div class="small muted">Learner progress report · {{ term }}</div></div>
+  <div class="small" style="text-align:right">{% if card.published %}Published {{ card.published_at|date:"j M Y" }}{% else %}Draft – not yet published{% endif %}</div>
+</div>
+<div class="kv">
+  <div><span>Learner</span>{{ student.full_name }}</div>
+  <div><span>Admission no.</span>{{ student.admission_no }}</div>
+  <div><span>UPI / Assessment no.</span>{{ student.upi|default:"—" }}</div>
+  <div><span>Class</span>{{ enrollment.section|default:"—" }}</div>
+  <div><span>Class teacher</span>{{ enrollment.section.class_teacher|default:"—" }}</div>
+  <div><span>Attendance</span>{% if attendance.rate is not None %}{{ attendance.rate }}% ({{ attendance.absent }} absent){% else %}—{% endif %}</div>
+</div>
+<table>
+  <thead><tr><th>Learning area</th><th class="num">Score (%)</th><th>Performance level</th></tr></thead>
+  <tbody>{% for r in results %}<tr><td>{{ r.subject }}</td><td class="num">{% if r.average is not None %}{{ r.average }}{% else %}—{% endif %}</td><td>{% if r.band %}{{ r.band.code }} – {{ r.band.label }}{% else %}—{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="3" class="muted">No assessments recorded this term.</td></tr>{% endfor %}</tbody>
+  {% if overall is not None %}<tfoot><tr><td>Overall average</td><td class="num">{{ overall }}</td><td></td></tr></tfoot>{% endif %}
+</table>
+<div class="kv" style="margin-top:20px">
+  <div><span>Class teacher's comment</span>{{ card.class_teacher_comment|default:"—"|linebreaksbr }}</div>
+  <div><span>Head teacher's comment</span>{{ card.head_teacher_comment|default:"—"|linebreaksbr }}</div>
+</div>
+<p class="small muted">Performance levels: EE Exceeding Expectations · ME Meeting Expectations · AE Approaching Expectations · BE Below Expectations.</p>

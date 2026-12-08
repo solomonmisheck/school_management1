@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Gradebook · {{ subject }} · {{ section }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><p class="sub" style="margin:0">Gradebook</p><h1>{{ subject }} · {{ section }}</h1></div>
+  <div class="actions">
+    <form method="get" class="filters"><div class="field"><label for="term">Term</label>
+      <select id="term" name="term" onchange="this.form.submit()">{% for t in terms %}<option value="{{ t.id }}" {% if t == term %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+      <noscript><button class="btn" type="submit">Go</button></noscript></form>
+    <a class="btn primary" href="{% url 'assessment_create' section.id subject.id %}?term={{ term.id }}">Add assessment</a>
+  </div>
+</div>
+{% if not assessments %}
+  <div class="card"><p class="muted" style="margin:0">No assessments for {{ term }} yet. Add an opener exam, CAT, project or end-term exam to start entering marks.</p></div>
+{% else %}
+<form method="post" class="card gradebook">
+  {% csrf_token %}<input type="hidden" name="term" value="{{ term.id }}">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Learner</th>
+      {% for a in assessments %}<th class="assess"><a href="{% url 'assessment_edit' section.id subject.id a.id %}">{{ a.name }}</a><div class="small muted">out of {{ a.max_score|floatformat:"-2" }} · weight {{ a.weight|floatformat:"-2" }}</div></th>{% endfor %}
+      <th class="num">Average</th><th>Level</th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr><td>{{ r.student.full_name }}<div class="small muted">{{ r.student.admission_no }}</div></td>
+        {% for c in r.cells %}<td class="num"><input type="number" step="0.5" min="0" max="{{ c.assessment.max_score }}" name="score_{{ c.assessment.id }}_{{ r.student.id }}" value="{{ c.score.score|floatformat:'-2'|default:'' }}" aria-label="{{ r.student.full_name }}, {{ c.assessment.name }}"></td>{% endfor %}
+        <td class="num">{% if r.result.average is not None %}{{ r.result.average }}%{% else %}—{% endif %}</td>
+        <td>{% if r.result.band %}<span class="pill blue" title="{{ r.result.band.label }}">{{ r.result.band.code }}</span>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <div class="actions" style="justify-content:flex-end;padding-top:16px"><button class="btn primary" type="submit">Save scores</button></div>
+  <p class="small muted">The average is weighted by each assessment's weight. Blank cells are left out of the average. Levels follow the CBC scale set in School setup.</p>
+</form>
+{% endif %}
+{% endblock %}

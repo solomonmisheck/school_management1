@@ -1,0 +1,22 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Report card · {{ student.full_name }} · {{ term }}</title>
+  <style>
+    @page { size: A4; margin: 18mm; }
+    body { font-family: Helvetica, Arial, sans-serif; color: #14213D; font-size: 12px; }
+    h1 { font-size: 20px; margin: 0; }
+    .doc-head { display: flex; justify-content: space-between; border-bottom: 2px solid #14213D; padding-bottom: 8px; margin-bottom: 12px; }
+    .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 16px; margin-bottom: 12px; }
+    .kv span { display: block; font-size: 10px; color: #4A5672; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid #E1E6EF; padding: 6px 4px; text-align: left; }
+    th { color: #4A5672; font-weight: normal; font-size: 11px; }
+    .num { text-align: right; }
+    tfoot td { font-weight: bold; }
+    .small { font-size: 10px; } .muted { color: #4A5672; }
+  </style>
+</head>
+<body>{% include "grades/_report_body.html" %}</body>
+</html>

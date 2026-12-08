@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Grades{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Grades and report cards</h1><p class="sub">{{ current_term }}</p></div></div>
+<div class="row">
+  <section class="card grow">
+    <h2>Gradebooks</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Class</th><th>Learning area</th>{% if user.role == 'admin' %}<th>Teacher</th>{% endif %}<th></th></tr></thead>
+      <tbody>{% for a in assignments %}<tr><td>{{ a.section }}</td><td>{{ a.subject }}</td>{% if user.role == 'admin' %}<td>{{ a.teacher }}</td>{% endif %}<td class="num"><a href="{% url 'gradebook' a.section_id a.subject_id %}">Open</a></td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">No learning areas assigned.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="card side">
+    <h2>Report cards</h2>
+    <p class="small muted">{% if user.role == 'admin' %}Review and publish report cards for each class.{% else %}Write class teacher comments for your class.{% endif %}</p>
+    {% for s in report_sections %}<div style="padding:6px 0"><a href="{% url 'section_reports' s.pk %}">{{ s }}</a></div>
+    {% empty %}<p class="muted small">You are not class teacher for any class.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

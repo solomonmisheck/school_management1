@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Assessment{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if instance %}Edit assessment{% else %}New assessment{% endif %}</h1><p class="sub">{{ subject }} · {{ section }} · {% if instance %}{{ instance.term }}{% else %}{{ term }}{% endif %}</p></div></div>
+<div class="card">
+  <form method="post" class="stacked">{% csrf_token %}
+    <input type="hidden" name="term" value="{{ term.id }}">
+    {% include "includes/form_fields.html" %}
+    <div class="actions"><button class="btn primary" type="submit">Save</button><a class="btn" href="{% url 'gradebook' section.id subject.id %}?term={{ term.id }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

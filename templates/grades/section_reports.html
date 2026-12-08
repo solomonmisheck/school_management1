@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Report cards · {{ section }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><p class="sub" style="margin:0">Report cards</p><h1>{{ section }}</h1></div>
+  <form method="get" class="filters"><div class="field"><label for="term">Term</label>
+    <select id="term" name="term">{% for t in terms %}<option value="{{ t.id }}" {% if t == term %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <button class="btn" type="submit">Go</button></form>
+</div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Learner</th><th class="num">Average</th><th class="num">Position</th><th>Comment</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr><td>{{ r.student.full_name }}</td>
+        <td class="num">{% if r.average is not None %}{{ r.average }}%{% else %}—{% endif %}</td>
+        <td class="num">{{ r.position|default:"—" }}</td>
+        <td>{% if r.card.class_teacher_comment %}<span class="pill green">Written</span>{% else %}<span class="pill amber">Missing</span>{% endif %}</td>
+        <td>{% if r.card.published %}<span class="pill green">Published</span>{% else %}<span class="pill">Draft</span>{% endif %}</td>
+        <td class="num"><a href="{% url 'report_card' r.student.id term.id %}">Open</a></td></tr>
+    {% endfor %}</tbody>
+  </table>
+</div>
+{% if user.role == 'admin' %}
+<form method="post" class="actions">{% csrf_token %}<input type="hidden" name="term" value="{{ term.id }}">
+  <button class="btn primary" name="action" value="publish">Publish all to parents</button>
+  <button class="btn" name="action" value="unpublish">Unpublish all</button>
+</form>
+{% endif %}
+{% endblock %}
