@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Edit fee line{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Edit fee line</h1><p class="sub">{{ line.term }} · changes apply to invoices made after saving</p></div></div>
+<div class="card">
+  <form method="post" class="stacked">{% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <div class="actions"><button class="btn primary" type="submit">Save</button><a class="btn" href="{% url 'fee_structure' %}?term={{ line.term_id }}">Cancel</a>
+      <button class="btn danger" type="submit" name="delete" value="1" onclick="return confirm('Remove this fee line?')">Remove line</button></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Void receipt{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Void receipt {{ payment.receipt_no }}</h1><p class="sub">{{ payment.student }} · {{ CURRENCY }} {{ payment.amount|floatformat:2|intcomma }} · {{ payment.paid_on|date:"j M Y" }}</p></div></div>
+<div class="card">
+  <p>Voiding removes this payment from the learner's balance. The record stays in the payments list, marked as voided.</p>
+  <form method="post" class="stacked">{% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <div class="actions"><button class="btn danger" type="submit">Void receipt</button><a class="btn" href="{% url 'receipt' payment.pk %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

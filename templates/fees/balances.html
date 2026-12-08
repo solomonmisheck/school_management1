@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Balances{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Fee balances</h1><p class="sub">{{ rows|length }} learner{{ rows|length|pluralize }} owing {{ CURRENCY }} {{ total|floatformat:0|intcomma }} in total</p></div>
+  {% if user.can_edit_fees %}<form method="post" class="actions">{% csrf_token %}<button class="btn primary" type="submit" onclick="return confirm('Email a balance reminder to the parents of every learner listed?')">Email reminders to parents</button></form>{% endif %}
+</div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Learner</th><th>Adm. no.</th><th class="num">Invoiced</th><th class="num">Paid</th><th class="num">Balance ({{ CURRENCY }})</th><th></th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td>{{ r.student }}</td><td>{{ r.student.admission_no }}</td><td class="num">{{ r.invoiced|floatformat:2|intcomma }}</td><td class="num">{{ r.paid|floatformat:2|intcomma }}</td><td class="num"><strong>{{ r.balance|floatformat:2|intcomma }}</strong></td>
+      <td class="num"><a href="{% url 'statement' r.student.pk %}">Statement</a>{% if user.can_edit_fees %} · <a href="{% url 'payment_create' %}?student={{ r.student.pk }}">Pay</a>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="6" class="muted">No balances owing.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

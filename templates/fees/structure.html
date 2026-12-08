@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Fee structure{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Fee structure</h1><p class="sub">{{ term }} · amounts in {{ CURRENCY }}</p></div>
+  <form method="get" class="filters"><div class="field"><label for="term">Term</label><select id="term" name="term">{% for t in terms %}<option value="{{ t.id }}" {% if t == term %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div><button class="btn" type="submit">Go</button></form>
+</div>
+<div class="row">
+  <section class="grow stack">
+    {% for g in groups %}
+    <div class="card">
+      <h2>{{ g.grade }}</h2>
+      <div class="table-wrap"><table>
+        <tbody>{% for l in g.lines %}<tr><td>{{ l.name }}</td><td class="num">{{ l.amount|floatformat:2|intcomma }}</td><td class="num">{% if user.can_edit_fees %}<a href="{% url 'fee_structure_edit' l.pk %}">Edit</a>{% endif %}</td></tr>{% endfor %}</tbody>
+        <tfoot><tr><td>Total per learner</td><td class="num">{{ g.total|floatformat:2|intcomma }}</td><td></td></tr></tfoot>
+      </table></div>
+    </div>
+    {% empty %}<div class="card"><p class="muted" style="margin:0">No fee lines for {{ term }} yet.</p></div>{% endfor %}
+  </section>
+  <section class="side stack">
+    {% if user.can_edit_fees %}
+    <div class="card">
+      <h2>Add a fee line</h2>
+      <form method="post" action="{% url 'fee_structure_add' %}" class="stacked">{% csrf_token %}<input type="hidden" name="term" value="{{ term.id }}">
+        {% include "includes/form_fields.html" %}
+        <button class="btn primary" type="submit">Add</button></form>
+    </div>
+    <div class="card">
+      <h2>Copy from another term</h2>
+      <form method="post" action="{% url 'fee_structure_copy' %}" class="stacked">{% csrf_token %}<input type="hidden" name="term" value="{{ term.id }}">
+        {% with form=copy_form %}{% include "includes/form_fields.html" %}{% endwith %}
+        <button class="btn" type="submit">Copy lines</button></form>
+    </div>
+    {% endif %}
+    <a class="btn" href="{% url 'invoice_list' %}?term={{ term.id }}">Go to invoices for this term</a>
+  </section>
+</div>
+{% endblock %}

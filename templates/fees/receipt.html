@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Receipt {{ payment.receipt_no }}{% endblock %}
+{% block content %}
+<div class="page-head no-print">
+  <div><h1>Receipt {{ payment.receipt_no }}</h1></div>
+  <div class="actions"><button class="btn primary" onclick="window.print()">Print receipt</button>
+    {% if user.can_edit_fees %}<a class="btn" href="{% url 'payment_create' %}">Record another</a>{% if not payment.voided %}<a class="btn danger" href="{% url 'payment_void' payment.pk %}">Void</a>{% endif %}{% endif %}
+    <a class="btn" href="{% url 'statement' payment.student_id %}">Statement</a></div>
+</div>
+<div class="doc">
+  <div class="doc-head"><div><h1>{{ SCHOOL_NAME }}</h1><div class="small muted">Official fee receipt</div></div><div style="text-align:right"><strong>{{ payment.receipt_no }}</strong><div class="small">{{ payment.paid_on|date:"j F Y" }}</div></div></div>
+  {% if payment.voided %}<p class="pill red" style="font-size:14px">VOIDED – {{ payment.void_reason }}</p>{% endif %}
+  <div class="kv">
+    <div><span>Received from (learner)</span>{{ payment.student.full_name }}</div>
+    <div><span>Admission no.</span>{{ payment.student.admission_no }}</div>
+    <div><span>Amount</span><strong>{{ CURRENCY }} {{ payment.amount|floatformat:2|intcomma }}</strong></div>
+    <div><span>Method</span>{{ payment.get_method_display }}</div>
+    <div><span>Reference</span>{{ payment.reference|default:"—" }}</div>
+    <div><span>Received by</span>{{ payment.received_by|default:"—" }}</div>
+  </div>
+  {% if payment.notes %}<p class="small">{{ payment.notes }}</p>{% endif %}
+  <p>Balance after this payment: <strong>{{ CURRENCY }} {{ balance|floatformat:2|intcomma }}</strong></p>
+</div>
+{% endblock %}

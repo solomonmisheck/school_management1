@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Invoices{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Invoices</h1><p class="sub">{{ term }} · {{ page.paginator.count }} invoice{{ page.paginator.count|pluralize }}</p></div>
+  <form method="get" class="filters">
+    <div class="field"><label for="term">Term</label><select id="term" name="term">{% for t in terms %}<option value="{{ t.id }}" {% if t == term %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="q">Search</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="Learner or invoice no."></div>
+    <button class="btn" type="submit">Go</button>
+  </form>
+</div>
+{% if user.can_edit_fees %}<section class="card">
+  <h2>Generate invoices for {{ term }}</h2>
+  <p class="small muted">Creates one invoice per enrolled learner from the fee structure. Learners who already have an invoice this term are skipped.</p>
+  <form method="post" action="{% url 'invoice_generate' %}" class="filters">{% csrf_token %}<input type="hidden" name="term" value="{{ term.id }}">
+    {% for field in generate_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+    <button class="btn primary" type="submit">Generate</button>
+  </form>
+</section>{% endif %}
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Invoice</th><th>Learner</th><th>Issued</th><th>Due</th><th class="num">Amount ({{ CURRENCY }})</th></tr></thead>
+    <tbody>{% for inv in page %}<tr><td><a href="{% url 'invoice_detail' inv.pk %}">{{ inv.number }}</a></td><td><a href="{% url 'statement' inv.student_id %}">{{ inv.student }}</a></td><td>{{ inv.issued_on|date:"j M Y" }}</td><td>{{ inv.due_date|date:"j M Y"|default:"—" }}</td><td class="num">{{ inv.amount|default:0|floatformat:2|intcomma }}</td></tr>
+    {% empty %}<tr><td colspan="5" class="muted">No invoices for this term.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

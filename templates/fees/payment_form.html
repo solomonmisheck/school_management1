@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Record payment{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Record payment</h1><p class="sub">A receipt number is issued automatically when you save.</p></div></div>
+<div class="card">
+  <form method="post" class="stacked">{% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <div class="actions"><button class="btn primary" type="submit">Save and show receipt</button><a class="btn" href="{% url 'fees_home' %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}
