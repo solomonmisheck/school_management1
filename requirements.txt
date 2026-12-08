@@ -1,0 +1,9 @@
+Django>=5.1,<6.0
+psycopg[binary]>=3.2
+celery>=5.4
+redis>=5.0
+weasyprint>=62
+gunicorn>=22.0
+whitenoise>=6.7
+pytest>=8.0
+pytest-django>=4.8
