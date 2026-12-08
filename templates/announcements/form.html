@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Post announcement{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Post announcement</h1><p class="sub">It appears on the dashboard of everyone in the audience you choose.</p></div></div>
+<div class="card">
+  <form method="post" class="stacked">{% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <div class="actions"><button class="btn primary" type="submit">Post</button><a class="btn" href="{% url 'announcement_list' %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

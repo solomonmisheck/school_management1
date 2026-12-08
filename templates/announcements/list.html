@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Announcements{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Announcements</h1></div>{% if can_post %}<a class="btn primary" href="{% url 'announcement_create' %}">Post announcement</a>{% endif %}</div>
+{% for a in page %}
+<article class="card">
+  <div class="actions" style="justify-content:space-between"><h2 style="font-size:18px">{{ a.title }}</h2><span class="pill blue">{{ a.audience_label }}</span></div>
+  <p class="small muted">{{ a.created_at|date:"l j F Y, H:i" }}{% if a.author %} · {{ a.author }}{% endif %}</p>
+  <div>{{ a.body|linebreaks }}</div>
+  {% if user.role == 'admin' or a.author_id == user.id %}
+  <form method="post" action="{% url 'announcement_delete' a.pk %}">{% csrf_token %}<button class="btn small danger" type="submit" onclick="return confirm('Delete this announcement?')">Delete</button></form>
+  {% endif %}
+</article>
+{% empty %}<div class="card"><p class="muted" style="margin:0">No announcements yet.</p></div>{% endfor %}
+{% include "includes/pagination.html" %}
+{% endblock %}
