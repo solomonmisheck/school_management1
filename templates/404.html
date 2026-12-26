@@ -3,7 +3,8 @@
 {% block content %}
 <div class="card">
   <h1>Page not found</h1>
-  <p class="sub">The page or record you asked for doesn't exist, or you can't see it.</p>
+  {% if exception and "term" in exception %}<p class="sub">{{ exception }}</p>
+  {% else %}<p class="sub">The page or record you asked for doesn't exist, or you can't see it.</p>{% endif %}
   <p><a class="btn" href="{% url 'home' %}">Back to dashboard</a></p>
 </div>
 {% endblock %}

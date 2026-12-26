@@ -17,17 +17,13 @@ from django.utils import timezone
 
 from apps.accounts.models import Role
 from apps.accounts.permissions import can_view_student_fees, fee_editor_required, fee_viewer_required, students_for
+from apps.school.terms import selected_term
 from apps.school.models import Student, Term
 
 from .forms import CopyStructureForm, FeeStructureForm, GenerateInvoicesForm, InvoiceLineForm, PaymentForm, VoidPaymentForm
 from .models import FeeStructure, Invoice, InvoiceLine, Payment
 from .services import balances, generate_invoices, statement, student_balance, term_collection
 from .tasks import send_balance_reminders
-
-
-def selected_term(request):
-    term_id = request.GET.get("term") or request.POST.get("term")
-    return get_object_or_404(Term, pk=term_id) if term_id else Term.current()
 
 
 def school_wide(user):
@@ -41,7 +37,7 @@ def visible_students(user):
 
 @fee_viewer_required
 def fees_home(request):
-    term = selected_term(request)
+    term = selected_term(request, required=False)
     payments = Payment.objects.select_related("student").filter(voided=False)
     if not school_wide(request.user):
         payments = payments.filter(student__in=visible_students(request.user))

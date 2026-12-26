@@ -13,18 +13,12 @@ from django.utils import timezone
 from apps.accounts.models import SCHOOL_WIDE, TEACHING_ROLES, Role
 from apps.accounts.permissions import STAFF, can_view_student, is_class_teacher, role_required, sections_for, teaches_subject
 from apps.attendance.models import AttendanceRecord
+from apps.school.terms import selected_term
 from apps.school.models import AcademicYear, ClassSection, Student, Subject, TeachingAssignment, Term
 
 from .forms import AssessmentForm, ReportCardCommentForm
 from .models import Assessment, ReportCard, Score
 from .services import overall_average, term_results
-
-
-def selected_term(request):
-    term_id = request.GET.get("term") or request.POST.get("term")
-    if term_id:
-        return get_object_or_404(Term, pk=term_id)
-    return Term.current()
 
 
 @role_required(*STAFF)
