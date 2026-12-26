@@ -103,6 +103,7 @@ class Payment(models.Model):
     voided = models.BooleanField(default=False)
     void_reason = models.CharField(max_length=200, blank=True)
     voided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="payments_voided")
+    voided_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-paid_on", "-id"]

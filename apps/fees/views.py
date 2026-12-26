@@ -5,16 +5,15 @@ Deputy head teacher: view everything, no edits.
 Teacher: view the fee structure, and fees for learners in their own classes, no edits.
 Parent: their own children's statements and receipts.
 """
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.core.mail import send_mail
 from django.core.paginator import Paginator
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import Role
 from apps.accounts.permissions import can_view_student_fees, fee_editor_required, fee_viewer_required, students_for
@@ -23,6 +22,7 @@ from apps.school.models import Student, Term
 from .forms import CopyStructureForm, FeeStructureForm, GenerateInvoicesForm, InvoiceLineForm, PaymentForm, VoidPaymentForm
 from .models import FeeStructure, Invoice, InvoiceLine, Payment
 from .services import balances, generate_invoices, statement, student_balance, term_collection
+from .tasks import send_balance_reminders
 
 
 def selected_term(request):
@@ -154,7 +154,9 @@ def invoice_detail(request, pk):
         if not request.user.can_edit_fees:
             raise PermissionDenied
         if "remove_line" in request.POST:
-            InvoiceLine.objects.filter(invoice=invoice, pk=request.POST["remove_line"]).delete()
+            line_id = request.POST["remove_line"]
+            if line_id.isdigit():
+                InvoiceLine.objects.filter(invoice=invoice, pk=line_id).delete()
             messages.success(request, "Line removed.")
             return redirect("invoice_detail", pk=invoice.pk)
         if form.is_valid():
@@ -189,12 +191,17 @@ def payment_create(request):
         initial["student"] = request.GET["student"]
     form = PaymentForm(request.POST or None, initial=initial)
     if form.is_valid():
-        with transaction.atomic():
-            payment = form.save(commit=False)
-            payment.received_by = request.user
-            payment.save()
-        messages.success(request, f"Payment recorded. Receipt {payment.receipt_no}.")
-        return redirect("receipt", pk=payment.pk)
+        try:
+            with transaction.atomic():
+                payment = form.save(commit=False)
+                payment.received_by = request.user
+                payment.save()
+        except IntegrityError:
+            # Another user saved the same reference between validation and save.
+            form.add_error("reference", "A payment with this reference is already recorded.")
+        else:
+            messages.success(request, f"Payment recorded. Receipt {payment.receipt_no}.")
+            return redirect("receipt", pk=payment.pk)
     return render(request, "fees/payment_form.html", {"form": form})
 
 
@@ -206,6 +213,7 @@ def payment_void(request, pk):
         payment.voided = True
         payment.void_reason = form.cleaned_data["reason"]
         payment.voided_by = request.user
+        payment.voided_at = timezone.now()
         payment.save()
         messages.success(request, f"Receipt {payment.receipt_no} voided.")
         return redirect("statement", student_id=payment.student_id)
@@ -238,22 +246,9 @@ def balance_list(request):
     if request.method == "POST":
         if not request.user.can_edit_fees:
             raise PermissionDenied
-        sent = 0
-        for r in rows:
-            emails = [g.email for g in r["student"].guardians.all() if g.email]
-            if not emails:
-                continue
-            send_mail(
-                subject=f"Fee balance for {r['student'].full_name}",
-                message=(
-                    f"Dear parent,\n\nThe fee balance for {r['student'].full_name} (Adm. {r['student'].admission_no}) "
-                    f"is {settings.CURRENCY} {r['balance']:,.2f}.\n\nPlease pay at your earliest convenience and keep "
-                    f"the M-Pesa or bank reference. Contact the bursar's office with any questions.\n\n{settings.SCHOOL_NAME}"
-                ),
-                from_email=None, recipient_list=emails, fail_silently=True,
-            )
-            sent += 1
-        messages.success(request, f"Reminders sent to the parents of {sent} students.")
+        student_ids = [r["student"].id for r in rows]
+        send_balance_reminders.delay(student_ids)
+        messages.success(request, f"Sending balance reminders to the parents of {len(student_ids)} learners who have a parent email on file.")
         return redirect("balance_list")
     total = sum(r["balance"] for r in rows)
     return render(request, "fees/balances.html", {"rows": rows, "total": total})

@@ -10,7 +10,7 @@
 </div>
 <div class="doc">
   <div class="doc-head"><div><h1>{{ SCHOOL_NAME }}</h1><div class="small muted">Official fee receipt</div></div><div style="text-align:right"><strong>{{ payment.receipt_no }}</strong><div class="small">{{ payment.paid_on|date:"j F Y" }}</div></div></div>
-  {% if payment.voided %}<p class="pill red" style="font-size:14px">VOIDED – {{ payment.void_reason }}</p>{% endif %}
+  {% if payment.voided %}<p class="pill red" style="font-size:14px">VOIDED – {{ payment.void_reason }}{% if payment.voided_by %} (by {{ payment.voided_by }}{% if payment.voided_at %}, {{ payment.voided_at|date:"j M Y H:i" }}{% endif %}){% endif %}</p>{% endif %}
   <div class="kv">
     <div><span>Received from (learner)</span>{{ payment.student.full_name }}</div>
     <div><span>Admission no.</span>{{ payment.student.admission_no }}</div>

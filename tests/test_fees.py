@@ -78,3 +78,33 @@ def test_bursary_line_reduces_invoice(fees, login):
     invoice = Invoice.objects.get(student=fees["amani"])
     login(fees["bursar"]).post(reverse("invoice_detail", args=[invoice.pk]), {"description": "Bursary", "amount": "-5000"})
     assert invoice.total == Decimal(13500)
+
+
+def test_void_records_who_and_when(fees, login):
+    p = Payment.objects.create(student=fees["amani"], amount=500, method="cash", received_by=fees["bursar"])
+    login(fees["bursar"]).post(reverse("payment_void", args=[p.pk]), {"reason": "Wrong learner"})
+    p.refresh_from_db()
+    assert p.voided_by == fees["bursar"] and p.voided_at is not None
+
+
+def test_balance_reminders_email_parents_with_balances(fees, login, mailoutbox):
+    generate_invoices(fees["term"], fees["bursar"])
+    Payment.objects.create(student=fees["other"], amount=18500, method="cash", received_by=fees["bursar"])
+    response = login(fees["bursar"]).post(reverse("balance_list"))
+    assert response.status_code == 302
+    # Amani owes and has a parent email; Brian has no parent; Chebet has paid in full.
+    assert [m.to for m in mailoutbox] == [["parent@t.test"]]
+    assert "18,500.00" in mailoutbox[0].body
+
+
+def test_teacher_cannot_send_balance_reminders(fees, login, mailoutbox):
+    generate_invoices(fees["term"], fees["bursar"])
+    response = login(fees["teacher"]).post(reverse("balance_list"))
+    assert response.status_code == 403 and not mailoutbox
+
+
+def test_bad_remove_line_value_is_ignored(fees, login):
+    generate_invoices(fees["term"], fees["bursar"])
+    invoice = Invoice.objects.get(student=fees["amani"])
+    response = login(fees["bursar"]).post(reverse("invoice_detail", args=[invoice.pk]), {"remove_line": "abc"})
+    assert response.status_code == 302 and invoice.lines.count() == 2
